@@ -62,3 +62,4 @@ jobs:
           tests/test_audit_nif_index_structure.py
           tests/test_audit_nif_index_phase_controls.py
           tests/test_audit_nif_index_periodic_winding.py
+          tests/test_audit_nif_native_terrain.py

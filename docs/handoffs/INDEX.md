@@ -13,6 +13,7 @@ are sorted by ship/closure date descending. All paths are relative to
 ## Cycles
 
 For the active November source pipeline, start with
+[RA-2m native terrain decoder and source-local OBJ](2026-11-28-ra2m-native-terrain-decoder.md),
 [RA-2 source reliability and physical LEGION verification](2026-11-28-ra2-source-pipeline-reliability.md)
 and [RA-2l independent INDEX control](2026-11-28-ra2l-independent-index-control.md),
 then the [current phase](../roadmap/current-phase.md). The cycle table below

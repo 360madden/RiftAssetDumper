@@ -1,6 +1,8 @@
 # Current Active Phase & Milestone
 
-## Current: November 28, 2026 — RA-2l independent control complete; RA-2m metadata next
+## Current: November 28, 2026 — RA-2m native terrain complete; RA-2n placement/LOD next
+
+**RA-2m completed:** [Native terrain decoder and source-local OBJ](../handoffs/2026-11-28-ra2m-native-terrain-decoder.md). The correct stream header is 28 bytes, with a separate trailing flag; primitive 0 is triangles. Corrected little-endian indices qualify 32,768 faces per full-resolution tile (two tiles, exact OBJ byte round-trip); the 33×33 LOD has valid logical connectivity but fails spatial qualification (256 degenerate geometry/normal cases). 255 focused tests passed on LEGION, including 19 new tests; Ruff/mypy passed. World placement, collision and consumer readiness remain false.
 
 **November 28 engineering checkpoint:** [Source pipeline reliability handoff](../handoffs/2026-11-28-ra2-source-pipeline-reliability.md). Recovered the actual GitHub development branch at `dba1ba6`; LEGION was online but the historical `C:/RIFT MODDING/Assets` path was absent. Implemented bounded archive extraction, isolated atomic report writes, portable manifest path checks, and a Windows/Linux source-evidence CI gate. Code `7e1699c` passes 236 synthetic tests on cloud Linux, hosted Windows/Ubuntu, and physical LEGION. The new `C:/work/RiftAssetDumper` checkout also extracted and independently hash-checked three real NIFs.
 
@@ -46,7 +48,7 @@
 
 **RA-2k completed:** [Held-out eight-group winding candidate](../handoffs/2026-11-18-ra2k-periodic-winding-controls.md) — an observed +++----+ sign motif with region-local inversion predicts held-out strong normal signs in 240/256 128-triplet windows on each distinct NIF. Uniform/alternating controls predict none at >=90%. Six SHA-bound ignored reports, 24 new tests, focused 34 passed; full Python 1,298 passed/17 historical artifact failures/70 skipped; Ruff/mypy pass. Identical INDEX bytes, two invalid references and unmodeled regions prohibit native topology promotion.
 
-**Next actionable milestone:** RA-2m — decode the actual NiMesh primitive and NiDataStream descriptor/region fields using the newly qualified full-tile and LOD sources. RA-2l rejected the universal eight-group candidate. Keep model, world frame, collision and RiftWorld patch readiness blocked until source-backed topology gates pass.
+**Next actionable milestone:** RA-2n — exact primary-manifest joins, source-local/node transform validation, LOD collapse analysis, then a minimal existing-contract consumer adapter. Preserve native source-local geometry qualification for the two full-resolution samples, but keep world frame, collision and RiftWorld model/scene/patch readiness blocked.
 
 ---
 

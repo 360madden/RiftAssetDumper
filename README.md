@@ -8,23 +8,23 @@
 [![.NET 9 target](https://img.shields.io/badge/.NET-target%20net9.0-512bd4)](src/RiftAssetDumper/RiftAssetDumper.csproj)
 [![Research status](https://img.shields.io/badge/status-source--only%20research-e5a50a)](docs/roadmap/current-phase.md)
 
-> **Research boundary:** Evidence is not the same as a decoded game mesh. Native INDEX topology, authoritative world placement, collision and RiftWorld model/patch readiness remain **unqualified** for the November terrain samples.
+> **Research boundary:** Native source-local geometry is now qualified for two full-resolution terrain samples. Authoritative world placement, collision, LOD geometry and RiftWorld model/patch readiness remain **unqualified**.
 
 ## 🧭 November 2026 — current development
 
 **Latest engineering checkpoint:** November 28, 2026, verified in the cloud and on physical **LEGION**. Archive extraction now reads bounded entries, report publication supports concurrent writers, and manifest paths are validated consistently on Windows and Linux. The dedicated source-evidence workflow passed **236 tests on both hosted operating systems**; the same selection passed on LEGION, followed by extraction and independent hash checks of three real NIFs. See the [reliability handoff](docs/handoffs/2026-11-28-ra2-source-pipeline-reliability.md).
 
-**Latest source milestone: RA-2l complete.** A 33×33 LOD provides an independently different INDEX body. The prior eight-group winding candidate scored about 94% on a full tile but only 50% on this LOD, rejecting its use as a universal decoder. **RA-2m is next:** decode the actual primitive and stream metadata. Native topology remains unqualified. [Independent-control handoff](docs/handoffs/2026-11-28-ra2l-independent-index-control.md).
+**Latest source milestone: RA-2m complete.** The native NiDataStream begins at byte 28 and ends before a trailing streamable flag. Explicit triangle-list metadata and little-endian uint16 indices qualify both 129×129 tiles (32,768 native triangles each), with exact OBJ round-trips. The independent 33×33 LOD has valid index connectivity but fails the spatial geometry gate. **RA-2n is next:** exact manifest and placement joins, LOD collapse analysis, and a source-local consumer adapter. [Native-terrain handoff](docs/handoffs/2026-11-28-ra2m-native-terrain-decoder.md).
 
 | Area | Verified status | Boundary |
 | --- | --- | --- |
 | Archive/manifest provenance | 🟢 Bounded TWAD samples, content hashes and exact manifest-row checks | Not a claim that every archive or ID is qualified |
-| NiMesh/NiDataStream | 🟢 Five named stream roles and source terrain hierarchy on two SHA-verified NIFs | Remaining native primitive fields are unresolved |
-| Terrain source grid | 🟢 129 × 129 position, normal and UV records in selected samples | Secondary tile has a localized steep-normal discrepancy |
-| Native INDEX interpretation | 🟡 Independent 33×33 LOD falsifies generalization of the prior eight-group motif | Primitive metadata and original triangles remain unresolved |
+| NiMesh/NiDataStream | 🟢 Triangle-list primitive and exact single-region data descriptors | Other mesh profiles remain unqualified |
+| Terrain source grid | 🟢 Two 129 × 129 tiles pass native source-local geometry and OBJ round-trip | 33 × 33 LOD spatial geometry remains blocked |
+| Native INDEX interpretation | 🟢 Native uint16 little-endian triangles and complete logical grid connectivity across three samples | No general exporter or world-placement promotion |
 | RiftWorld delivery | 🟡 Versioned **source-only** evidence receipt and strict schema | Model, scene, collision and WorldPatch readiness stay false |
 
-**Start here:** [Active phase](docs/roadmap/current-phase.md) · [November roadmap](docs/roadmap/2026-11-15-assets-reentry-roadmap.md) · [RA-2l technical handoff](docs/handoffs/2026-11-28-ra2l-independent-index-control.md) · [Source-evidence schema](docs/schemas/riftassetdumper-source-evidence-v1.schema.json)
+**Start here:** [Active phase](docs/roadmap/current-phase.md) · [November roadmap](docs/roadmap/2026-11-15-assets-reentry-roadmap.md) · [RA-2m technical handoff](docs/handoffs/2026-11-28-ra2m-native-terrain-decoder.md) · [Source-evidence schema](docs/schemas/riftassetdumper-source-evidence-v1.schema.json)
 
 ### November 17 game update: recovery verified
 
