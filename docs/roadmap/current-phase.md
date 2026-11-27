@@ -1,8 +1,10 @@
 # Current Active Phase & Milestone
 
-## Current: November 28, 2026 — RA-2 source pipeline reliability; RA-2l source gate pending
+## Current: November 28, 2026 — RA-2l independent control complete; RA-2m metadata next
 
-**November 28 engineering checkpoint:** [Source pipeline reliability handoff](../handoffs/2026-11-28-ra2-source-pipeline-reliability.md). Recovered the actual GitHub development branch at `dba1ba6`; LEGION was online but the historical `C:/RIFT MODDING/Assets` path was absent. Implemented bounded archive extraction, isolated atomic report writes, portable manifest path checks, and a Windows/Linux source-evidence CI gate. These changes advance reliable source acquisition and validation without changing the native-topology classification. The next scientific milestone remains **RA-2l: a SHA-qualified NIF with a genuinely different INDEX body**, using the existing source checks when actual inputs become available.
+**November 28 engineering checkpoint:** [Source pipeline reliability handoff](../handoffs/2026-11-28-ra2-source-pipeline-reliability.md). Recovered the actual GitHub development branch at `dba1ba6`; LEGION was online but the historical `C:/RIFT MODDING/Assets` path was absent. Implemented bounded archive extraction, isolated atomic report writes, portable manifest path checks, and a Windows/Linux source-evidence CI gate. Code `7e1699c` passes 236 synthetic tests on cloud Linux, hosted Windows/Ubuntu, and physical LEGION. The new `C:/work/RiftAssetDumper` checkout also extracted and independently hash-checked three real NIFs.
+
+**RA-2l complete:** [Independent INDEX control](../handoffs/2026-11-28-ra2l-independent-index-control.md). A source-qualified 33×33 LOD supplies 12,288 INDEX bytes with SHA-256 `8151e51097c5d49cd06a23e2a828c7bb382b0f8ba183078b11ff4a689650323c`, distinct from the prior 196,608-byte full-tile body. Actual stream ordering differs, so source binding records were verified rather than remapped to the old hardcoded indices. The unchanged eight-group candidate reached 90% held-out agreement in 240/256 full-tile windows and **0/16 LOD windows**, with LOD mean 49.9765%. The universal template is rejected; native topology, world placement and collision remain unqualified. **Next RA-2m:** decode actual NiMesh primitive and NiDataStream descriptor/region metadata before another topology interpretation.
 
 **Active roadmap:** [2026-11-15-assets-reentry-roadmap.md](2026-11-15-assets-reentry-roadmap.md). RA-0 environment/source access is qualified: Python 3.14 isolated `.venv` ready; existing net9.0 tests run under process-only .NET 10 major roll-forward; 244 installed live RIFT archive chunks accessible. **Historical full-suite data tests are not green**: 1,144 passed, 17 failed due to missing generated sources, 70 skipped. Exact evidence: [RA-0 baseline handoff](../handoffs/2026-11-15-ra0-development-and-source-baseline.md).
 
@@ -44,7 +46,7 @@
 
 **RA-2k completed:** [Held-out eight-group winding candidate](../handoffs/2026-11-18-ra2k-periodic-winding-controls.md) — an observed +++----+ sign motif with region-local inversion predicts held-out strong normal signs in 240/256 128-triplet windows on each distinct NIF. Uniform/alternating controls predict none at >=90%. Six SHA-bound ignored reports, 24 new tests, focused 34 passed; full Python 1,298 passed/17 historical artifact failures/70 skipped; Ruff/mypy pass. Identical INDEX bytes, two invalid references and unmodeled regions prohibit native topology promotion.
 
-**Next actionable milestone:** RA-2l — locate a SHA-qualified, genuinely different terrain INDEX body and inspect source primitive descriptors before trying to explain periodic sign transitions. Keep model, world frame, collision and RiftWorld patch readiness blocked.
+**Next actionable milestone:** RA-2m — decode the actual NiMesh primitive and NiDataStream descriptor/region fields using the newly qualified full-tile and LOD sources. RA-2l rejected the universal eight-group candidate. Keep model, world frame, collision and RiftWorld patch readiness blocked until source-backed topology gates pass.
 
 ---
 

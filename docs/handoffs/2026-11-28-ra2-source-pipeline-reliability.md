@@ -6,7 +6,7 @@
 
 **Branch / starting HEAD:** `feat/ra1-source-provenance` / `dba1ba6f849a7abdeaae645966ed1b5d116ecf79`
 
-**Roadmap:** RA-2 source compatibility; RA-2l independent INDEX evidence remains pending.
+**Roadmap:** RA-2 source compatibility, followed by the same-session RA-2l independent control.
 
 ## Context recovered from actual repositories
 
@@ -113,9 +113,37 @@ python -m ruff check scripts/extract_live_nifs.py scripts/audit_live_archive_sam
 python -m mypy scripts/extract_live_nifs.py scripts/audit_live_archive_samples.py scripts/join_live_archive_manifest_samples.py --no-error-summary
 ```
 
-At this checkpoint, hosted Actions and the new LEGION checkout have not yet
-validated the modified code. Follow-up verification belongs below or in the
-next handoff; creation of a workflow alone is not a successful hosted run.
+## Published code and physical LEGION verification
+
+Code checkpoint: `7e1699c5c158d6b28f3243458cbc41b5c92364b6`.
+The cloud and LEGION checkouts advanced to that exact commit. The original
+GitHub Actions [Source Evidence run](https://github.com/360madden/RiftAssetDumper/actions/runs/46078231601)
+completed successfully on **Windows and Ubuntu**. The same 14-file selection
+also passed **236/236 on physical LEGION**, using its isolated Python 3.14.10
+environment. This is now executed verification, not merely workflow configuration.
+
+The unchanged installed `Assets/assets.100` archive was read with the new
+extractor using `--archive 100 --max 3`. It scanned 356 entries, emitted three
+NIFs, and reported zero skipped/rejected entries. The source file contains
+153,599,904 bytes and has SHA-256
+`b1cc544b8e355699a7ee73f8d7b7b63e0b5b425892ec95d0e1b99996eba18ff0`.
+
+An independent post-extraction check re-read the real archive table and packed
+payloads: all three packed SHA-1 values match their stored table fields, and
+all three decoded SHA-1 prefixes match the source content IDs. NIF magic and
+stable archive size/mtime were also checked. This does not establish primary
+manifest row identity, native faces, or world placement.
+
+| Entry | Content ID | Packed bytes | Decoded bytes | Decoded SHA-256 |
+| ---: | --- | ---: | ---: | --- |
+| 353 | `2153bdf22e1f8ef1` | 267,188 | 798,065 | `583d7403d8373655198320c670e940db5260437178dfd60fe811fddb025a6a69` |
+| 354 | `2264dbac8c09d35b` | 14,380 | 45,021 | `1a9d57ac570d13ea384d3fc62ca26d5f8f242f7c28cb5c9606c175dc3e18a1f7` |
+| 355 | `212527b89db62c4c` | 425,500 | 798,071 | `a262a3f6fbfec6bb8cb26ccec8c45ff64aad2e0999cd400f34e739bd740cd983` |
+
+Local-only outputs are under
+`Exports/20261128-extraction-smoke/`: `extract-manifest.json`,
+`content-verification.json`, and `Assets/<content-id>.nif`. Only code and
+documentation are published; these outputs remain ignored on LEGION.
 
 ## Limits that remain material
 
@@ -127,18 +155,14 @@ intentionally narrower than the old convenience decoder; synthetic LZMA tests
 do not establish real RIFT compression-2 usage.
 
 No NiMesh/INDEX interpretation, world frame, collision, model/scene readiness,
-source schema, or existing proof threshold was promoted. Real-source topology
-evidence still ends at the November 18 RA-2k checkpoint.
+source schema, or existing proof threshold was promoted. The follow-up
+[RA-2l independent control](2026-11-28-ra2l-independent-index-control.md) found
+distinct LOD INDEX bytes and rejected generalization of the prior winding motif;
+native topology remains unqualified.
 
-## Ten prioritized follow-ups
+## Next priority
 
-1. Verify the published source workflow on Windows and Ubuntu.
-2. Validate the new checkout and bounded extractor against a small LEGION sample.
-3. Run existing packed/decoded hash checks on any newly selected source.
-4. Locate a terrain NIF whose INDEX body differs from the two RA-2k samples.
-5. Inspect that source's NiMesh primitive and NiDataStream descriptors.
-6. Test the periodic winding hypothesis against the independent bytes.
-7. Investigate the two invalid index words without discarding edge data.
-8. Resolve the second tile's steep-normal discrepancy using source evidence.
-9. Restore genuine missing historical fixtures and isolate platform-specific tests.
-10. Review a source-qualified producer packet against the existing RiftWorld contract.
+The original workflow, physical-source and independent-INDEX follow-ups were
+completed in the same session. Continue with the ordered RA-2m actions in the
+[RA-2l handoff](2026-11-28-ra2l-independent-index-control.md); source metadata
+decoding now has higher value than additional fitted winding templates.

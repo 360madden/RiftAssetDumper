@@ -1,6 +1,6 @@
 # Handoff Doc Index
 
-**Last Updated**: 2026-07-12
+**Last Updated**: 2026-11-28
 **Purpose**: Surfaces the most-important handoff documents per cycle so future AI
 sessions resuming work on a specific cycle can quickly find context. Each cycle
 has one primary handoff row (pointed at first), plus supporting handoffs if
@@ -11,6 +11,12 @@ are sorted by ship/closure date descending. All paths are relative to
 `docs/handoffs/`.
 
 ## Cycles
+
+For the active November source pipeline, start with
+[RA-2 source reliability and physical LEGION verification](2026-11-28-ra2-source-pipeline-reliability.md)
+and [RA-2l independent INDEX control](2026-11-28-ra2l-independent-index-control.md),
+then the [current phase](../roadmap/current-phase.md). The cycle table below
+preserves the earlier June/July work.
 
 | # | Cycle | Topic | Status | Primary handoff | Supporting handoffs |
 |---|---|---|---|---|---|
