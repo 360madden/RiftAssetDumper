@@ -110,6 +110,44 @@ def test_missing_pak_index_and_absolute_pak_path_refused() -> None:
         _join(_source_report(), [_manifest_row()], {1398: {"Path": r"C:\private\wrong.pak"}})
 
 
+@pytest.mark.parametrize(
+    "pak_path",
+    [
+        "/private/wrong.pak",
+        r"C:\private\wrong.pak",
+        "C:/private/wrong.pak",
+        "C:wrong.pak",
+        r"\private\wrong.pak",
+        r"\\server\share\wrong.pak",
+        "//server/share/wrong.pak",
+        r"\\?\C:\private\wrong.pak",
+        "../wrong.pak",
+        r"assets\..\wrong.pak",
+        "assets/../wrong.pak",
+        "assets/./wrong.pak",
+        "./wrong.pak",
+        "assets//wrong.pak",
+        "assets/",
+        "assets/wrong.pak:stream",
+        "",
+        None,
+    ],
+)
+def test_manifest_pak_names_reject_host_paths_and_traversal_on_every_os(pak_path: str | None) -> None:
+    with pytest.raises(ValueError, match="manifest PAK path"):
+        _join(_source_report(), [_manifest_row()], {1398: {"Path": pak_path}})
+
+
+@pytest.mark.parametrize(
+    "pak_path",
+    ["ep1_assets/map/world2/world2geometry_48.pak", r"ep1_assets\map\world2\world2geometry_48.pak"],
+)
+def test_relative_manifest_names_normalize_without_host_resolution(pak_path: str) -> None:
+    joined = _join(_source_report(), [_manifest_row()], {1398: {"Path": pak_path}})
+    candidate = joined["rows"][0]["manifest_candidates"][0]
+    assert candidate["pak_path"] == "ep1_assets/map/world2/world2geometry_48.pak"
+
+
 def test_invalid_source_path_and_id_are_rejected() -> None:
     bad_path = _source_report()
     bad_path["archives"][0]["source_path"] = "Assets/../outside"
@@ -145,13 +183,23 @@ def test_cli_joins_existing_cli_files_without_parsing_twam(tmp_path: Path, monke
         json.dumps(_manifest_row()) + "\n", encoding="utf-8"
     )
     target = data / "joined.json"
-    assert joiner.main(
-        [
-            "--archive-report", str(source_file), "--manifest-file", str(manifest),
-            "--paks-jsonl", str(data / "assets64-paks.jsonl"), "--rows-dir", str(data),
-            "--out", str(target),
-        ]
-    ) == 0
+    assert (
+        joiner.main(
+            [
+                "--archive-report",
+                str(source_file),
+                "--manifest-file",
+                str(manifest),
+                "--paks-jsonl",
+                str(data / "assets64-paks.jsonl"),
+                "--rows-dir",
+                str(data),
+                "--out",
+                str(target),
+            ]
+        )
+        == 0
+    )
     result = json.loads(target.read_text(encoding="utf-8"))
     assert result["unique_id_matches"] == 1
     assert result["manifest_sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
@@ -177,11 +225,21 @@ def test_cli_missing_row_file_refuses_output(tmp_path: Path, monkeypatch: pytest
     (data / "live-archive-samples.json").write_text(json.dumps(_source_report()), encoding="utf-8")
     (data / "assets64-paks.jsonl").write_text("", encoding="utf-8")
     out = data / "joined.json"
-    assert joiner.main(
-        [
-            "--archive-report", str(data / "live-archive-samples.json"),
-            "--manifest-file", str(manifest), "--paks-jsonl", str(data / "assets64-paks.jsonl"),
-            "--rows-dir", str(data), "--out", str(out),
-        ]
-    ) == 1
+    assert (
+        joiner.main(
+            [
+                "--archive-report",
+                str(data / "live-archive-samples.json"),
+                "--manifest-file",
+                str(manifest),
+                "--paks-jsonl",
+                str(data / "assets64-paks.jsonl"),
+                "--rows-dir",
+                str(data),
+                "--out",
+                str(out),
+            ]
+        )
+        == 1
+    )
     assert not out.exists()

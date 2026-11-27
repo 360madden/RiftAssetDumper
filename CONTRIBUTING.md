@@ -13,7 +13,7 @@ is in `knowledge.md`.
 ## Contribution path
 
 1. Open a PR against `main` (or push to `main` if you have direct write access).
-2. Wait for **all 5 leaf CI jobs** plus the **Summary** job to go green (6 GH checks total):
+2. Wait for **all 5 leaf CI jobs** plus the **Summary** job in the existing CI workflow and both **Source Evidence** matrix jobs:
 
    | GH check job | What it runs |
    |---|---|
@@ -23,6 +23,12 @@ is in `knowledge.md`.
    | `Orphan Guard Regression` | `pytest` of orphan-process / no-spawn guards |
    | `Pre-commit Checks` | `pre-commit run --all-files` with `SKIP=gitleaks` (gitleaks needs repo-external Windows binary) |
    | `Summary` | Aggregated status; fails if any leaf is not `success` |
+
+   The separate `source-evidence.yml` workflow runs 14 synthetic source-pipeline
+   suites on **Windows and Ubuntu / Python 3.14**, including bounded archive
+   extraction, provenance, manifest joins, receipts and NIF audits. It also runs
+   on pushes to `feat/ra1-source-provenance`. Its green result covers that explicit
+   source scope; it does not replace the broader checks or real-asset qualification.
 
 3. Merge with `gh pr merge --squash --delete-branch` once the PR is approved. Direct pushes
    to `main` are a documented fallback for solo work and AI agent runs.

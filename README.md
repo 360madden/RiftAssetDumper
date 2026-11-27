@@ -3,6 +3,7 @@
 **Evidence-first tooling for RIFT Live x64 archives, manifests, NIF geometry and source provenance.**
 
 [![Main branch CI](https://github.com/360madden/RiftAssetDumper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/360madden/RiftAssetDumper/actions/workflows/ci.yml)
+[![Source evidence](https://github.com/360madden/RiftAssetDumper/actions/workflows/source-evidence.yml/badge.svg?branch=feat/ra1-source-provenance)](https://github.com/360madden/RiftAssetDumper/actions/workflows/source-evidence.yml)
 [![Python 3.14](https://img.shields.io/badge/Python-3.14-3776ab)](pyproject.toml)
 [![.NET 9 target](https://img.shields.io/badge/.NET-target%20net9.0-512bd4)](src/RiftAssetDumper/RiftAssetDumper.csproj)
 [![Research status](https://img.shields.io/badge/status-source--only%20research-e5a50a)](docs/roadmap/current-phase.md)
@@ -11,7 +12,9 @@
 
 ## 🧭 November 2026 — current development
 
-**Last verified:** November 18, 2026, on **AMD-DESKTOP**. The active work is **RA-2 source compatibility and terrain evidence**; **RA-2k is complete, RA-2l is next**.
+**Latest engineering checkpoint:** November 28, 2026, in a Linux development checkout. Archive extraction now reads bounded entries, report publication supports concurrent writers, and manifest paths are validated consistently on Windows and Linux. A dedicated source-evidence workflow covers the active development branch on both operating systems. See the [reliability handoff](docs/handoffs/2026-11-28-ra2-source-pipeline-reliability.md) for verification and remaining limits.
+
+**Latest recorded real-source qualification:** November 18, 2026, on **AMD-DESKTOP**. The active work is **RA-2 source compatibility and terrain evidence**; **RA-2k is complete, RA-2l still requires an independently different INDEX stream**.
 
 | Area | Verified status | Boundary |
 | --- | --- | --- |
@@ -39,7 +42,7 @@ Run these commands in a terminal **from the repository root**, `C:\RIFT MODDING\
 
 ```text
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pip install ruff mypy pytest ijson jsonschema Pillow pefile
 .\.venv\Scripts\python.exe -m pytest tests/test_audit_nif_index_periodic_winding.py tests/test_audit_nif_index_phase_controls.py -q
 .\.venv\Scripts\python.exe -m ruff check scripts/ tests/
 .\.venv\Scripts\python.exe -m mypy scripts/
@@ -55,7 +58,17 @@ dotnet build RiftAssetDumper.slnx --nologo
 | Full Python suite | 🟡 **1,298 passed, 17 failed, 70 skipped** (+3 subtests) |
 | Full .NET suite, last run at RA-2i | 🟢 91 passed under process-local major roll-forward |
 
-The 17 Python failures are **pre-existing tests requiring historical ignored/generated artifacts**. A fresh clone is not full-suite green; do not suppress those failures or treat the main-branch CI badge as proof that the November branch has passed. The project targets `net9.0`; AMD-DESKTOP currently uses .NET 10 with **process-local** major roll-forward for those tests, not a global retarget. See the [RA-2i validation handoff](docs/handoffs/2026-11-18-ra2i-postpatch-index-structure.md).
+The 17 failures above describe the **historical Windows baseline requiring ignored/generated artifacts**. The November 28 Linux baseline additionally exposes Windows-specific test assumptions; current results are recorded in the [reliability handoff](docs/handoffs/2026-11-28-ra2-source-pipeline-reliability.md). A fresh clone is not full-suite green. The separate **Source Evidence** workflow runs synthetic archive, extraction, provenance, receipt and NIF regressions; its result does not claim whole-project or real-game validation. The project targets `net9.0`; the recorded AMD-DESKTOP run used .NET 10 with **process-local** major roll-forward, not a global retarget. See the [RA-2i validation handoff](docs/handoffs/2026-11-18-ra2i-postpatch-index-structure.md).
+
+### Bounded extraction for the next source sample
+
+The existing Python extractor now seeks to individual archive entries and limits each read to **16 MiB packed / 64 MiB decoded** by default. Invalid archive tables and payload ranges abort before output; unsupported, oversized or undecodable entries are reported and skipped. Complete NIF files and the extraction manifest are published atomically, and output failures return a nonzero exit code. The limits are explicit CLI options:
+
+```text
+python scripts/extract_live_nifs.py --archive 100 --max 20 --out Exports/live-nifs-100 --max-packed-bytes 16777216 --max-decoded-bytes 67108864
+```
+
+Use `--live-root` for a verified installation at another location. Extracted bytes still require the existing hash, manifest and NIF checks before they can count as source evidence. Synthetic compression tests verify decoder behavior; they do not establish new real-game compression formats or terrain topology.
 
 ### 🔗 Ownership and contribution
 
@@ -102,7 +115,7 @@ Create and activate a Python virtual environment, then install the development d
 ```
 python -m venv .venv
 .venv\Scripts\activate
-python -m pip install -e ".[dev]"
+python -m pip install ruff mypy pytest ijson jsonschema Pillow pefile
 ```
 
 Install the pre-commit hooks so lint/type checks run before each commit:

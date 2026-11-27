@@ -18,6 +18,7 @@ import os
 import re
 import struct
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -167,7 +168,9 @@ def build_report(
     if not names or len(names) > MAX_ARCHIVES:
         raise ValueError(f"select 1..{MAX_ARCHIVES} archives")
     rows = [
-        audit_archive(live_root, name, samples=samples, max_packed_bytes=max_packed_bytes, compression_code=compression_code)
+        audit_archive(
+            live_root, name, samples=samples, max_packed_bytes=max_packed_bytes, compression_code=compression_code
+        )
         for name in names
     ]
     return {
@@ -180,19 +183,38 @@ def build_report(
 
 
 def write_report(path: Path, report: dict[str, Any]) -> None:
-    """Atomic publication under the repo's ignored Exports directory only."""
+    """Atomically publish one complete report under the ignored Exports directory.
+
+    Each call owns a unique staging file. Audits can run concurrently against
+    the same output name: the last successful replacement wins, but one writer
+    must never publish another writer's evidence or clean up its pending file.
+    """
     allowed = (REPO_ROOT / "Exports").resolve()
     target = path.resolve()
     if not target.is_relative_to(allowed):
         raise ValueError("output must be under this repository's ignored Exports/ directory")
     target.parent.mkdir(parents=True, exist_ok=True)
-    temp = target.with_name(target.name + ".tmp")
+    # Serialize before opening a staging file so invalid reports leave neither
+    # a partially published target nor a temporary file to recover.
+    serialized = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    temp: Path | None = None
     try:
-        temp.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        # The same directory keeps os.replace on one filesystem. Close the file
+        # before replacement so the publication also works on Windows.
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=target.parent,
+            prefix=f".{target.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as output:
+            temp = Path(output.name)
+            output.write(serialized)
         os.replace(temp, target)
     finally:
-        if temp.exists():
-            temp.unlink()
+        if temp is not None:
+            temp.unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -201,7 +223,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--archive", action="append", dest="archives", default=None)
     parser.add_argument("--samples", type=int, default=4)
     parser.add_argument("--max-packed-bytes", type=int, default=1024 * 1024)
-    parser.add_argument("--compression-code", type=int, default=None, help="Only sample TWAD entries with this compression code")
+    parser.add_argument(
+        "--compression-code", type=int, default=None, help="Only sample TWAD entries with this compression code"
+    )
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)

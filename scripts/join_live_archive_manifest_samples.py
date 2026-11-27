@@ -49,6 +49,25 @@ def pak_index_map(rows: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
     return mapping
 
 
+def _relative_pak_path(value: Any) -> str:
+    """Normalize a manifest resource name with the same rules on every host.
+
+    ``Path.is_absolute()`` uses the running OS: on Linux it accepts Windows
+    drive and UNC paths as relative. These are resource names, not paths to
+    resolve on the developer's machine. Check their portable components before
+    emitting provenance, including drive-relative names such as ``C:x.pak``.
+    Do not collapse traversal or empty components into apparently valid names.
+    """
+    if not isinstance(value, str) or not value or ":" in value:
+        raise ValueError("invalid or absolute manifest PAK path")
+    normalized = value.replace("\\", "/")
+    if normalized.startswith("/"):
+        raise ValueError("invalid or absolute manifest PAK path")
+    if any(part in ("", ".", "..") for part in normalized.split("/")):
+        raise ValueError("invalid or traversing manifest PAK path")
+    return normalized
+
+
 def join_report(
     archive_report: dict[str, Any],
     manifest_rows: dict[tuple[str, str], list[dict[str, Any]]],
@@ -108,14 +127,12 @@ def join_report(
                 pak_index = candidate.get("PakIndex")
                 if type(pak_index) is not int or pak_index < 0 or pak_index not in paks:
                     raise ValueError(f"manifest row references missing PAK index: {pak_index}")
-                pak_path = paks[pak_index].get("Path")
-                if not isinstance(pak_path, str) or not pak_path or Path(pak_path).is_absolute():
-                    raise ValueError("invalid or absolute manifest PAK path")
+                pak_path = _relative_pak_path(paks[pak_index].get("Path"))
                 row["manifest_candidates"].append(
                     {
                         "manifest_entry_index": candidate["Index"],
                         "pak_index": pak_index,
-                        "pak_path": pak_path.replace("\\", "/"),
+                        "pak_path": pak_path,
                         "name_fnv1_hash": candidate["FilenameFnv1Hash"],
                         "name_length": candidate.get("NameLength"),
                         "manifest_compressed_size": candidate["CompressedSize"],
@@ -164,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
             archive_name = str(archive["source_path"]).removeprefix("Assets/")
             if not ARCHIVE_RE.fullmatch(archive_name):
                 raise ValueError("archive name is invalid")
-            for item in archive["samples"][:a.per_archive]:
+            for item in archive["samples"][: a.per_archive]:
                 asset_id = str(item["id_prefix"])
                 if not ID_RE.fullmatch(asset_id):
                     raise ValueError("asset ID is invalid")
@@ -173,7 +190,9 @@ def main(argv: list[str] | None = None) -> int:
 
         pak_rows = pak_index_map(read_jsonl(a.paks_jsonl))
         joined = join_report(
-            report, selected, pak_rows,
+            report,
+            selected,
+            pak_rows,
             source_report_sha256=sha256_file(a.archive_report),
             manifest_sha256=sha256_file(a.manifest_file),
             paks_export_sha256=sha256_file(a.paks_jsonl),

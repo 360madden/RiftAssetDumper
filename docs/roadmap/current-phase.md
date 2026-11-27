@@ -1,6 +1,8 @@
 # Current Active Phase & Milestone
 
-## Current: November 18, 2026 — RA-2k completed; RA-2l next
+## Current: November 28, 2026 — RA-2 source pipeline reliability; RA-2l source gate pending
+
+**November 28 engineering checkpoint:** [Source pipeline reliability handoff](../handoffs/2026-11-28-ra2-source-pipeline-reliability.md). Recovered the actual GitHub development branch at `dba1ba6`; LEGION was online but the historical `C:/RIFT MODDING/Assets` path was absent. Implemented bounded archive extraction, isolated atomic report writes, portable manifest path checks, and a Windows/Linux source-evidence CI gate. These changes advance reliable source acquisition and validation without changing the native-topology classification. The next scientific milestone remains **RA-2l: a SHA-qualified NIF with a genuinely different INDEX body**, using the existing source checks when actual inputs become available.
 
 **Active roadmap:** [2026-11-15-assets-reentry-roadmap.md](2026-11-15-assets-reentry-roadmap.md). RA-0 environment/source access is qualified: Python 3.14 isolated `.venv` ready; existing net9.0 tests run under process-only .NET 10 major roll-forward; 244 installed live RIFT archive chunks accessible. **Historical full-suite data tests are not green**: 1,144 passed, 17 failed due to missing generated sources, 70 skipped. Exact evidence: [RA-0 baseline handoff](../handoffs/2026-11-15-ra0-development-and-source-baseline.md).
 
