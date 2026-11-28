@@ -63,3 +63,25 @@ jobs:
           tests/test_audit_nif_index_phase_controls.py
           tests/test_audit_nif_index_periodic_winding.py
           tests/test_audit_nif_native_terrain.py
+          tests/test_prepare_native_terrain_import.py
+
+  terrain-source-import-integration:
+    name: Actual terrain producer CLI (Windows, .NET 9)
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 9.0.x
+      - run: python -m pip install pytest
+      - run: dotnet build src/RiftAssetDumper/RiftAssetDumper.csproj --nologo
+      - name: Exercise actual C# listing, extraction and probe on synthetic bytes
+        env:
+          RAD_TERRAIN_DLL: ${{ github.workspace }}/src/RiftAssetDumper/bin/Debug/net9.0/RiftAssetDumper.dll
+          PYTHONUTF8: "1"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: python -m pytest tests/test_prepare_native_terrain_import.py -k actual_cli_integration -ra

@@ -1,6 +1,8 @@
 # Current Active Phase & Milestone
 
-## Current: November 28, 2026 — RA-2m native terrain complete; RA-2n placement/LOD next
+## Current: November 28, 2026 — RA-2n offline terrain source preparation
+
+**RA-2n producer implementation:** [Offline terrain source preparation](../handoffs/2026-11-28-ra2n-offline-terrain-source-preparation.md). Validate root/mesh-local geometry, resolve one globally unique manifest filename, reuse the existing C# extraction/probe commands, independently compare the retained and packed bytes, and stage the existing importer inputs. Real-source acceptance is pending while LEGION access is unavailable. No world, collision or navigation promotion.
 
 **RA-2m completed:** [Native terrain decoder and source-local OBJ](../handoffs/2026-11-28-ra2m-native-terrain-decoder.md). The correct stream header is 28 bytes, with a separate trailing flag; primitive 0 is triangles. Corrected little-endian indices qualify 32,768 faces per full-resolution tile (two tiles, exact OBJ byte round-trip); the 33×33 LOD has valid logical connectivity but fails spatial qualification (256 degenerate geometry/normal cases). 255 focused tests passed on LEGION, including 19 new tests; Ruff/mypy passed. World placement, collision and consumer readiness remain false.
 
