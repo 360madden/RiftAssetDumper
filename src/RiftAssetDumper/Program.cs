@@ -664,7 +664,20 @@ internal static class Program
 
     var manifestPath = ResolveManifestPath(rootDirectory, options.ManifestPath);
     var manifestLookup = ReadManifestLookup(manifestPath);
+    // Match the explicit-row contract already used by the probe commands.
+    // A content ID can identify many filename rows. Validate conflicting
+    // selectors before creating any output, and use only the chosen row's ID.
+    var exactManifestEntry = options.ManifestIndexFilter is not null
+        ? ResolveTargetEntry(options, manifestLookup)
+        : null;
     var filter = BuildExtractionFilter(options, manifestLookup);
+    if (exactManifestEntry is not null)
+    {
+      filter = filter with
+      {
+        TargetIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { exactManifestEntry.IdPrefix }
+      };
+    }
     var recoveredNames = LoadRecoveredNames(
         options.UseRecoveredNamesPath,
         string.IsNullOrWhiteSpace(options.UseRecoveredNamesPath) ? options.MinConfidence : Math.Max(options.MinConfidence, 80));
@@ -708,7 +721,7 @@ internal static class Program
 
       var remainingTotal = options.MaxTotal > 0 ? options.MaxTotal - totalWritten : int.MaxValue;
       var maxForThisArchive = Math.Min(options.MaxPerArchive, remainingTotal);
-      var result = ExtractArchive(archivePath, outDirectory, maxForThisArchive, manifestLookup, filter, recoveredNames, options);
+      var result = ExtractArchive(archivePath, outDirectory, maxForThisArchive, manifestLookup, filter, recoveredNames, options, exactManifestEntry);
       archiveReports.Add(result);
       totalWritten += result.Written;
       totalSkipped += result.Skipped;
@@ -14341,7 +14354,8 @@ internal static class Program
       ManifestLookup? manifestLookup,
       ExtractionFilter filter,
       IReadOnlyDictionary<string, RecoveredNameRecord> recoveredNames,
-      AppOptions options)
+      AppOptions options,
+      ManifestEntryBrief? exactManifestEntry)
   {
     var result = new ArchiveExtractResult { ArchiveName = Path.GetFileName(archivePath) };
     var bytes = File.ReadAllBytes(archivePath);
@@ -14383,7 +14397,17 @@ internal static class Program
       }
 
       ManifestEntryBrief? manifestEntry = null;
-      manifestLookup?.Table1ById.TryGetValue(entry.IdPrefix, out manifestEntry);
+      // Explicit manifest selection must drive both the payload filter and
+      // the metadata written into the filename and extraction receipt.
+      if (exactManifestEntry is not null &&
+          string.Equals(entry.IdPrefix, exactManifestEntry.IdPrefix, StringComparison.OrdinalIgnoreCase))
+      {
+        manifestEntry = exactManifestEntry;
+      }
+      else
+      {
+        manifestLookup?.Table1ById.TryGetValue(entry.IdPrefix, out manifestEntry);
+      }
       if (!filter.EntryMatches(entry, manifestEntry))
       {
         result.Skipped++;

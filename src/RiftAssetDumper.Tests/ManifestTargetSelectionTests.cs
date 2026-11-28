@@ -192,6 +192,54 @@ public class ManifestTargetSelectionTests
     });
   }
 
+  [Theory]
+  [InlineData(false, 2)]
+  [InlineData(true, 0)]
+  public void ExtractArchives_ExplicitIndexControlsReceiptAndFilename(bool legacyIdOnly, int expectedRow)
+  {
+    WithFixture((root, manifest, id) =>
+    {
+      var output = Path.Combine(root, "extract");
+      var args = new List<string>
+      {
+        "extract-archives", "--root", root, "--manifest", manifest,
+        "--archive", "assets.001", "--id", id, "--max-total", "1", "--out", output
+      };
+      if (!legacyIdOnly)
+      {
+        args.AddRange(["--manifest-index", "2", "--fnv", "0xEEFF"]);
+      }
+
+      Assert.Equal(0, global::Program.Main(args.ToArray()));
+      using var report = JsonDocument.Parse(File.ReadAllText(Path.Combine(output, "extract-report.json")));
+      var sample = report.RootElement.GetProperty("Archives")[0].GetProperty("Samples")[0];
+      Assert.Equal(expectedRow, sample.GetProperty("ManifestEntryIndex").GetInt32());
+      Assert.Equal(expectedRow == 2 ? 9 : 1, sample.GetProperty("PakIndex").GetInt32());
+      Assert.Equal(100 + expectedRow, sample.GetProperty("PakOffset").GetInt32());
+      Assert.Equal(id, sample.GetProperty("IdPrefix").GetString());
+      var relative = sample.GetProperty("RelativePath").GetString()!;
+      Assert.Contains($"_m{expectedRow:D6}_", relative);
+      Assert.True(File.Exists(Path.Combine(output, relative)));
+    });
+  }
+
+  [Theory]
+  [InlineData("--id", "ffffffffffffffff")]
+  [InlineData("--fnv", "0xAABB")]
+  public void ExtractArchives_ConflictingExplicitIndexRefusesOutput(string selector, string value)
+  {
+    WithFixture((root, manifest, _) =>
+    {
+      var output = Path.Combine(root, "conflict");
+      var rc = global::Program.Main(
+          ["extract-archives", "--root", root, "--manifest", manifest,
+           "--archive", "assets.001", "--manifest-index", "2",
+           selector, value, "--max-total", "1", "--out", output]);
+      Assert.NotEqual(0, rc);
+      Assert.False(Directory.Exists(output));
+    });
+  }
+
   private static void WithFixture(Action<string, string, string> action)
   {
     var root = Path.Combine(Path.GetTempPath(), $"rad-manifest-select-{Guid.NewGuid():N}");

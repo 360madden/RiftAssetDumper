@@ -37,6 +37,17 @@ On a .NET 10-only host use the optional process-local `--roll-forward-major`
 switch. For a different world use its actual namespace; the canonical-world
 consumer is not assumed compatible with any other namespace.
 
+## Exact-row bug reproduced in actual integration
+
+The first actual C# integration run failed on ManifestEntryIndex: the extractor
+filtered the requested content ID, then used the first duplicate ID row for
+its output filename and receipt. The C# extraction command now uses its
+existing exact-selector resolver before output, constrains the filter to the
+selected row's content ID, and passes that row through the writer. Conflicting
+explicit ID/FNV selectors are rejected. Legacy ID-only behavior is unchanged.
+The dedicated .NET job also runs targeted selector regressions. The wrapper
+caps the archive at 256 MiB because the existing C# extractor reads it whole.
+
 ## Qualification
 
 New synthetic tests cover actual serialized root transforms, namespace,

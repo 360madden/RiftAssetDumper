@@ -276,7 +276,10 @@ def prepare(
     require(native.digest(raw_manifest) == manifest_sha256, "primary manifest SHA256 mismatch")
     count = manifest_count(raw_manifest)
     archive = archive_root / "Assets" / archive_name
-    require(0 < archive.stat().st_size <= 2**32, "archive size outside source bounds")
+    # The established C# extractor still reads the full archive at once.
+    # Constrain that allocation rather than implying the Python streaming
+    # reader also bounds the child process's memory footprint.
+    require(0 < archive.stat().st_size <= 256 * 1024 * 1024, "archive size outside source bounds")
     archive_sha = sha256_file(archive)
     command = ["dotnet", "exec", *(["--roll-forward", "Major"] if roll_forward_major else []), str(dll.resolve())]
     common = ["--root", str(archive_root.resolve()), "--manifest", str(manifest.resolve())]
